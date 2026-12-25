@@ -1,0 +1,27 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  // No "model" or "providers" here on purpose: OpenCode picks up provider
+  // credentials from environment variables (ANTHROPIC_API_KEY, OPENAI_API_KEY, ...).
+
+  // Documentation search, no API keys required:
+  // - Context7 MCP was verified to answer anonymous requests (rate-limited).
+  // - TinyFish is the only built-in websearch provider whose key is optional.
+  "mcp": {
+    "servers": {
+      "context7": {
+        "type": "remote",
+        "url": "https://mcp.context7.com/mcp",
+        "oauth": false
+      }
+    }
+  },
+  "websearch": {
+    "provider": "tinyfish"
+  },
+
+  "permissions": [
+    { "action": "skill", "resource": "*", "effect": "allow" },
+    { "action": "websearch", "resource": "*", "effect": "allow" }
+  ]
+}
