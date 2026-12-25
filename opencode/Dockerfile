@@ -9,7 +9,8 @@ ENV DEBIAN_FRONTEND=noninteractive \
     LANG=C.UTF-8 \
     LC_ALL=C.UTF-8 \
     TZ=UTC \
-    PATH=/usr/local/go/bin:/home/node/go/bin:/home/node/.cargo/bin:/home/node/.local/bin:$PATH \
+    HOME=/root \
+    PATH=/usr/local/go/bin:/root/go/bin:/root/.cargo/bin:/root/.local/bin:$PATH \
     COLORTERM=truecolor \
     EDITOR=vi \
     VISUAL=vi
@@ -17,7 +18,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
 # System packages and the native build toolchain. Keep the convenience CLI
-# tools deliberately small; extra tools can be installed later with sudo.
+# tools deliberately small; extra tools can be installed later with apt.
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     apt-get update && apt-get install -y --no-install-recommends \
       ca-certificates \
@@ -25,7 +26,6 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
       git \
       less \
       openssh-client \
-      sudo \
       build-essential \
       pkg-config \
       python3 \
@@ -70,39 +70,26 @@ RUN curl -LsSf https://astral.sh/uv/install.sh \
 RUN --mount=type=cache,target=/root/.npm \
     npm install -g "@opencode/cli"
 
-# Passwordless sudo for the non-root user.
-RUN echo "node ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/node \
-    && chmod 0440 /etc/sudoers.d/node
-
-# Browser system libraries. Browsers themselves are installed as `node` below.
-RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
-    npx --yes "playwright" install-deps chromium \
-    && rm -rf /var/lib/apt/lists/*
-
-RUN mkdir -p /home/node/code && chown node:node /home/node/code
-
-USER node
-
-# Rust: install as node so ~/.cargo and ~/.rustup stay node-owned.
+# Rust: installed into /root/.cargo and /root/.rustup.
 RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
       | sh -s -- -y --profile minimal --default-toolchain "${RUST_VERSION}" \
         --component rustfmt --component clippy \
-    && ~/.cargo/bin/rustc --version \
-    && ~/.cargo/bin/cargo --version
+    && /root/.cargo/bin/rustc --version \
+    && /root/.cargo/bin/cargo --version
 
 # Chromium is the only browser; --no-shell skips the separate headless shell.
 # Full Chromium covers headed and new headless use (Playwright headless launches
 # need channel: 'chromium' so they pick full Chromium, not the missing shell).
 # This is Playwright's patched browser, not the system package.
-# It lands in /home/node/.cache/ms-playwright.
-RUN npx --yes "playwright" install --no-shell chromium \
-    && npx --yes "playwright" install --list
+# --with-deps installs its system libraries in the same step.
+# It lands in /root/.cache/ms-playwright.
+RUN npx --yes "playwright" install --with-deps --no-shell chromium
 
 RUN git config --global user.name "oc" \
     && git config --global user.email "oc@local"
 
-COPY --chown=node:node config/ /home/node/.config/opencode/
+COPY config/ /root/.config/opencode/
 
-WORKDIR /home/node/code
+WORKDIR /code
 
 CMD ["bash"]
