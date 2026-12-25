@@ -123,7 +123,7 @@ jobs:
     - uses: docker/build-push-action@v7
       with:
         context: ${{ inputs.DIRECTORY }}
-        file: Dockerfile
+        file: ${{ inputs.DIRECTORY }}/Dockerfile
         push: true
         tags: |
           ${{ env.IMAGE_NAME }}:latest
