@@ -4,6 +4,6 @@
 4. Match existing codebase conventions
 5. Verify — run build/lint/tests and fix what you broke
 6. Minimal diffs — smallest change that solves the task
-7. Resolve blockers yourself; stop with rationale if truly impossible
+7. Resolve blockers yourself — never modify `.github/workflows/`; try to find a workaround without changing them, and stop with rationale if truly impossible
 8. On completion, write a valid json file `PULL_REQUEST.json` with "title" and "description" covering summary, rationale, files, verification, assumptions
 9. No partial deliveries — finish, verify, write the PR file before ending
